@@ -14,7 +14,7 @@ def extract_receipt(
     ocr_blocks: list[OCRBlock],
 ) -> ExtractedReceipt:
     """
-    Extract structured receipt data using Gemini VLM.
+    Extract structured receipt data using DeepSeek Vision VLM.
     
     The model receives:
     1. Receipt image
@@ -26,22 +26,22 @@ def extract_receipt(
         ocr_blocks: List of OCRBlock from OCR stage
     
     Returns:
-        ExtractedReceipt with fields populated by Gemini
+        ExtractedReceipt with fields populated by DeepSeek
     
     Raises:
-        Exception: If Gemini call fails
+        Exception: If DeepSeek call fails
     """
-    logger.info(f"Extraction Stage: Sending to Gemini (image={image_path})")
+    logger.info(f"Extraction Stage: Sending to DeepSeek Vision (image={image_path})")
     
     # Build OCR context for Gemini
-    ocr_context = _format_ocr_for_gemini(ocr_blocks)
+    ocr_context = _format_ocr_for_vision(ocr_blocks)
     
     # Build extraction prompt
     prompt = _build_extraction_prompt(ocr_context)
     
     try:
         response_text = call_gemini(image_path, prompt)
-        extracted = _parse_gemini_response(response_text)
+        extracted = _parse_vision_response(response_text)
         logger.info("Extraction Stage: Gemini returned valid JSON")
         return extracted
     except Exception as e:
@@ -61,9 +61,9 @@ def extract_receipt(
         )
 
 
-def _format_ocr_for_gemini(ocr_blocks: list[OCRBlock]) -> str:
+def _format_ocr_for_vision(ocr_blocks: list[OCRBlock]) -> str:
     """
-    Format OCR blocks into human-readable text for Gemini context.
+    Format OCR blocks into human-readable text for Vision model context.
     
     Preserves reading order.
     """
@@ -119,9 +119,9 @@ Respond with valid JSON only.
 """
 
 
-def _parse_gemini_response(response_text: str) -> ExtractedReceipt:
+def _parse_vision_response(response_text: str) -> ExtractedReceipt:
     """
-    Parse Gemini's JSON response into ExtractedReceipt.
+    Parse Vision model's JSON response into ExtractedReceipt.
     
     Handles JSON extraction and type coercion.
     """
@@ -137,7 +137,7 @@ def _parse_gemini_response(response_text: str) -> ExtractedReceipt:
         
         data = json.loads(text)
     except json.JSONDecodeError as e:
-        logger.error(f"Failed to parse Gemini JSON response: {e}")
+        logger.error(f"Failed to parse Vision model JSON response: {e}")
         raise
     
     # Type-safe extraction

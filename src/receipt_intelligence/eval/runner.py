@@ -4,6 +4,10 @@ import csv
 from datetime import datetime
 from pathlib import Path
 
+# Load environment variables from .env file
+from dotenv import load_dotenv
+load_dotenv()
+
 from receipt_intelligence.eval.dataset import iter_receipt_samples
 from receipt_intelligence.pipeline import run_pipeline
 from receipt_intelligence.eval.metrics import evaluate_extraction

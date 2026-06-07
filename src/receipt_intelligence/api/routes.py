@@ -3,13 +3,18 @@ import logging
 from pathlib import Path
 import tempfile
 
+# Load environment variables from .env file
+from dotenv import load_dotenv
+load_dotenv()
+
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 import uvicorn
 
-from receipt_intelligence.pipeline import run_pipeline
-from receipt_intelligence.models import ExtractedReceipt, ValidatedReceipt
+# Lazy imports - defer until first request
+# from receipt_intelligence.pipeline import run_pipeline
+# from receipt_intelligence.models import ExtractedReceipt, ValidatedReceipt
 
 logger = logging.getLogger(__name__)
 
@@ -80,6 +85,9 @@ async def extract_receipt(file: UploadFile = File(...)):
             tmp_path = tmp.name
         
         logger.info(f"Processing uploaded file: {file.filename} (saved to {tmp_path})")
+        
+        # Lazy import - only when first request comes in
+        from receipt_intelligence.pipeline import run_pipeline
         
         # Run pipeline
         result = run_pipeline(tmp_path)
@@ -164,6 +172,9 @@ async def extract_receipt_base64(image_data: dict):
             tmp_path = tmp.name
         
         logger.info(f"Processing base64 image: {filename} (saved to {tmp_path})")
+        
+        # Lazy import - only when first request comes in
+        from receipt_intelligence.pipeline import run_pipeline
         
         # Run pipeline
         result = run_pipeline(tmp_path)
