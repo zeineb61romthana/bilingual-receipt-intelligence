@@ -1,0 +1,11 @@
+[client]
+toolbarMode = "minimal"
+showErrorDetails = true
+
+[logger]
+level = "error"
+
+[server]
+headless = true
+runOnSave = true
+
